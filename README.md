@@ -83,12 +83,17 @@ O Sofa deixa de funcionar e e preciso instalar de novo se ligar outra vez.
 
 ## Usando
 
+- Na home, a linha **Continuar assistindo** mostra os titulos que voce comecou em outros aparelhos
+  (le a biblioteca da sua conta Stremio; o Sofa ainda nao grava o ponto onde voce parou).
 - **Cima** na home: buscar filme ou serie.
+- Series: escolha a **temporada**, depois o episodio. **Voltar** nos episodios volta pras temporadas.
 - Escolha um titulo, depois um stream. Prefira os de **mais seeds** e 1080p ou menos.
 - Na tela de espera, aguarde o aviso verde **"Pode assistir sem travar"** e aperte **OK**.
 - Durante o filme: **Play/OK** pausa (o download continua), **Esquerda/Direita** pulam 10 s,
   **⏪/⏩** pulam 30 s, **\*** abre audio e legenda.
-- Na home, **\*** abre as configuracoes.
+- Na home, **\*** abre as configuracoes: servidor, **audio e legenda preferidos** (o Sofa escolhe sozinho
+  a faixa no seu idioma quando existir), trocar de conta, **Diagnostico** e **Ajuda**.
+- A versao do app aparece no titulo das configuracoes (ex: `Sofa v0.2.0`).
 
 ## Problemas comuns
 
@@ -99,6 +104,8 @@ O Sofa deixa de funcionar e e preciso instalar de novo se ligar outra vez.
 | "Sem peers" ou erro ao abrir | Torrent sem seeds. Volte e escolha outro stream da lista. |
 | Trava no meio do filme | A internet nao acompanha. Pause e espere o buffer encher, ou escolha 720p. |
 | Video converte devagar | O formato nao e suportado pelo Roku e o computador esta convertendo. Computador fraco sofre. |
+| O servidor parou de responder (filme nao abre, "Nao conectou") | O Stremio Service pode ter travado. Feche o programa no computador (icone perto do relogio), abra de novo e use **Testar conexao** nas configuracoes. |
+| Algo deu errado e voce quer pedir ajuda | Va em Configuracoes, **Diagnostico**, e mande um print da tela. Ela mostra versao, servidor e o ultimo erro. |
 | O IP do computador mudou | Digite o novo IP nas Configuracoes. O ideal e reservar o IP no roteador. |
 
 ## Avisos

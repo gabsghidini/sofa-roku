@@ -19,6 +19,16 @@ sub init()
     end if
 end sub
 
+' Deep link do Roku (contentId): abre direto um titulo ou as configuracoes.
+sub onDeeplink()
+    id = m.top.deeplink
+    if id = "settings"
+        showSettings()
+    else if id.Instr("/") > 0
+        showDetail(id)
+    end if
+end sub
+
 sub hideAll()
     m.login.visible = false
     m.home.visible = false

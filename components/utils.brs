@@ -78,6 +78,62 @@ function langName(code as dynamic) as string
     return UCase(code)
 end function
 
+' ---- versao, diagnostico e preferencias ----
+function appVersion() as string
+    ai = CreateObject("roAppInfo")
+    return ai.GetValue("major_version") + "." + ai.GetValue("minor_version") + "." + ai.GetValue("build_version")
+end function
+
+' Guarda o ultimo erro (aparece em Configuracoes, Diagnostico).
+sub logError(msg as string)
+    stamp = CreateObject("roDateTime").ToISOString()
+    regWrite("lasterror", Left(stamp, 16) + "Z  " + Left(msg, 160))
+end sub
+
+function deviceSummary() as string
+    di = CreateObject("roDeviceInfo")
+    v = di.GetOSVersion()
+    return di.GetModelDisplayName() + " (" + di.GetModel() + "), Roku OS " + v.major + "." + v.minor
+end function
+
+' Idiomas oferecidos nas preferencias: [codigo, nome]. "" = padrao do arquivo / desligado.
+function prefLanguages() as object
+    return [
+        { code: "", name: "Padrao" },
+        { code: "por", name: "Portugues" },
+        { code: "eng", name: "English" },
+        { code: "spa", name: "Espanol" },
+        { code: "jpn", name: "Japanese" }
+    ]
+end function
+
+function prefName(code as string) as string
+    for each l in prefLanguages()
+        if l.code = code then return l.name
+    end for
+    return "Padrao"
+end function
+
+' Proximo idioma da lista (para alternar com OK nas configuracoes).
+function nextPref(code as string) as string
+    langs = prefLanguages()
+    for i = 0 to langs.count() - 1
+        if langs[i].code = code then return langs[(i + 1) mod langs.count()].code
+    next
+    return ""
+end function
+
+' A faixa (por, pt, pob, pt-br...) corresponde ao idioma preferido?
+function langMatches(trackLang as dynamic, pref as string) as boolean
+    if trackLang = invalid or pref = "" then return false
+    t = LCase(trackLang)
+    if pref = "por" then return t = "por" or t = "pt" or t = "pob" or t = "ptbr" or t = "pt-br"
+    if pref = "eng" then return t = "eng" or t = "en"
+    if pref = "spa" then return t = "spa" or t = "es"
+    if pref = "jpn" then return t = "jpn" or t = "ja"
+    return t = pref
+end function
+
 ' Le um numero inteiro grande ("downloaded":123) direto do texto JSON. 0 se nao achar.
 function rawNumber(raw as dynamic, key as string) as double
     if raw = invalid then return 0#

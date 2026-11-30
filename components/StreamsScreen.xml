@@ -10,6 +10,6 @@
         <Label id="title" translation="[60,24]" width="1160" font="font:MediumBoldSystemFont" />
         <Label id="bar" translation="[60,78]" width="1160" font="font:SmallestSystemFont" color="0x9B82FFFF" />
         <Label id="status" translation="[60,108]" width="1160" font="font:SmallestSystemFont" color="0xAAAAAAFF" />
-        <MarkupList id="list" translation="[60,145]" itemComponentName="StreamItem" itemSize="[1160,72]" itemSpacing="[0,4]" numRows="7" />
+        <MarkupList id="list" translation="[60,145]" itemComponentName="StreamItem" itemSize="[1160,72]" itemSpacing="[0,4]" numRows="6" />
     </children>
 </component>

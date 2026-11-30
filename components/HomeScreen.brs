@@ -8,10 +8,7 @@ sub init()
     m.popular = invalid
     m.searching = false
     m.query = ""
-    m.kinds = [
-        { kind: "movie", title: "Filmes" },
-        { kind: "series", title: "Series" }
-    ]
+    m.kinds = []
 
     sc = CreateObject("roSGNode", "ContentNode")
     n = sc.createChild("ContentNode")
@@ -33,16 +30,28 @@ sub onFocusChange()
     if m.top.hasFocus() and m.rows.visible then m.rows.setFocus(true)
 end sub
 
-' ---- catalogos (populares ou busca) ----
+' ---- catalogos (continuar assistindo, populares ou busca) ----
 sub loadCatalogs(query as string, mode as string)
     m.results = {}
     m.mode = mode
+    m.kinds = [
+        { kind: "movie", title: "Filmes" },
+        { kind: "series", title: "Series" }
+    ]
+    authKey = regRead("authKey")
+    if mode = "popular" and authKey <> ""
+        m.kinds.unshift({ kind: "library", title: "Continuar assistindo" })
+    end if
+
     ' numero do pedido: respostas de pedidos antigos sao descartadas
     m.reqId = m.reqId + 1
     for each k in m.kinds
         t = CreateObject("roSGNode", "HttpTask")
         t.id = m.reqId.toStr() + ":" + k.kind
-        if mode = "search"
+        if k.kind = "library"
+            t.url = "https://api.strem.io/api/datastoreGet"
+            t.body = FormatJson({ authKey: authKey, collection: "libraryItem", ids: [], all: true })
+        else if mode = "search"
             ' roUrlTransfer nao existe na thread de UI; a propria string sabe se codificar
             t.url = "https://v3-cinemeta.strem.io/catalog/" + k.kind + "/top/search=" + query.EncodeUriComponent() + ".json"
         else
@@ -63,12 +72,46 @@ sub onCatalog(event as object)
     buildRows()
 end sub
 
+' Itens da biblioteca com progresso (timeOffset > 0), do mais recente pro mais antigo.
+function libraryItems(data as object) as object
+    found = []
+    if data.result = invalid or type(data.result) <> "roArray" then return found
+    for each it in data.result
+        if it.state <> invalid and it.removed <> true and it.temp <> true
+            isShow = (it.type = "movie" or it.type = "series")
+            watched = it.state.timeOffset
+            if isShow and watched <> invalid and watched > 0
+                stamp = ""
+                if it.state.lastWatched <> invalid then stamp = it.state.lastWatched
+                found.push({ t: stamp, id: it.type + "/" + it["_id"], name: it.name, poster: it.poster })
+            end if
+        end if
+    end for
+    found.SortBy("t", "r")
+    return found
+end function
+
 sub buildRows()
     root = CreateObject("roSGNode", "ContentNode")
     errMsg = ""
     for each k in m.kinds
         data = m.results[k.kind]
-        if data.metas = invalid
+        if k.kind = "library"
+            items = libraryItems(data)
+            if items.count() > 0
+                row = root.createChild("ContentNode")
+                row.title = k.title
+                count = 0
+                for each li in items
+                    item = row.createChild("ContentNode")
+                    item.id = li.id
+                    item.title = li.name
+                    if li.poster <> invalid then item.HDPosterUrl = li.poster
+                    count = count + 1
+                    if count >= 20 then exit for
+                end for
+            end if
+        else if data.metas = invalid
             if data.error <> invalid then errMsg = data.error
         else if data.metas.count() > 0
             row = root.createChild("ContentNode")
@@ -96,6 +139,7 @@ sub buildRows()
             m.loading.text = "Nada encontrado para """ + m.query + """. Aperte Voltar para limpar a busca."
         else
             m.loading.text = "Erro ao carregar catalogos: " + errMsg
+            logError("catalogo: " + errMsg)
         end if
         if m.top.isInFocusChain() then m.searchBtn.setFocus(true)
         return

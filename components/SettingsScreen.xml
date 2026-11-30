@@ -7,9 +7,9 @@
     <script type="text/brightscript" uri="pkg:/components/SettingsScreen.brs" />
     <script type="text/brightscript" uri="pkg:/components/utils.brs" />
     <children>
-        <Label id="title" translation="[340,70]" width="600" text="Configuracoes" font="font:LargeBoldSystemFont" />
-        <Label id="help" translation="[340,130]" width="600" height="90" wrap="true" font="font:SmallestSystemFont" color="0xAAAAAAFF" text="O servidor e o Stremio Service rodando num computador da sua casa. Digite o IP dele, por exemplo 192.168.0.20" />
-        <LabelList id="list" translation="[340,240]" itemSize="[600,54]" numRows="6" itemSpacing="[0,6]" />
-        <Label id="status" translation="[340,600]" width="600" height="70" wrap="true" font="font:SmallSystemFont" color="0xAAAAAAFF" />
+        <Label id="title" translation="[340,36]" width="600" font="font:LargeBoldSystemFont" />
+        <Label id="help" translation="[340,92]" width="600" height="70" wrap="true" font="font:SmallestSystemFont" color="0xAAAAAAFF" text="O servidor e o Stremio Service rodando num computador da sua casa. Digite o IP dele, por exemplo 192.168.0.20" />
+        <LabelList id="list" translation="[340,170]" itemSize="[600,46]" numRows="8" itemSpacing="[0,4]" />
+        <Label id="status" translation="[340,585]" width="600" height="70" wrap="true" font="font:SmallestSystemFont" color="0xAAAAAAFF" />
     </children>
 </component>

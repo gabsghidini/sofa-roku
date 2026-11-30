@@ -5,7 +5,7 @@
     </interface>
     <script type="text/brightscript" uri="pkg:/components/PosterItem.brs" />
     <children>
-        <Poster id="poster" translation="[0,0]" width="140" height="210" loadDisplayMode="scaleToFit" loadingBitmapUri="pkg:/images/icon_sd.png" />
-        <Label id="name" translation="[0,214]" width="140" height="30" font="font:SmallestSystemFont" color="0xDDDDDDFF" />
+        <Poster id="poster" translation="[0,0]" width="120" height="180" loadWidth="240" loadHeight="360" loadDisplayMode="scaleToFit" loadingBitmapUri="pkg:/images/icon_sd.png" />
+        <Label id="name" translation="[0,184]" width="120" height="28" font="font:SmallestSystemFont" color="0xDDDDDDFF" />
     </children>
 </component>

@@ -1,11 +1,17 @@
+' Niveis: "movie" (um botao), "seasons" (lista de temporadas), "episodes" (episodios da temporada).
 sub init()
     m.poster = m.top.findNode("poster")
     m.title = m.top.findNode("title")
     m.info = m.top.findNode("info")
     m.desc = m.top.findNode("desc")
     m.actions = m.top.findNode("actions")
+    m.listTitle = m.top.findNode("listTitle")
+    m.hint = m.top.findNode("hint")
     m.tasks = []
     m.entries = []
+    m.seasons = []
+    m.level = "movie"
+    m.curSeason = 0
     m.actions.observeField("itemSelected", "onSelect")
     m.top.observeField("focusedChild", "onFocusChange")
 end sub
@@ -19,7 +25,10 @@ sub onItem()
     m.title.text = "Carregando..."
     m.info.text = ""
     m.desc.text = ""
+    m.listTitle.text = ""
     m.entries = []
+    m.seasons = []
+    m.level = "movie"
     m.actions.content = CreateObject("roSGNode", "ContentNode")
     parts = m.top.item.Split("/")
     if parts.count() < 2 then return
@@ -36,6 +45,7 @@ sub onMeta(event as object)
     data = event.getData()
     if data.meta = invalid
         m.title.text = "Erro ao carregar detalhes"
+        logError("detalhes de " + m.imdb + ": sem resposta")
         return
     end if
     meta = data.meta
@@ -64,34 +74,97 @@ sub onMeta(event as object)
     m.info.text = info
     if meta.description <> invalid then m.desc.text = meta.description
 
-    c = CreateObject("roSGNode", "ContentNode")
-    m.entries = []
     if m.kind = "series" and meta.videos <> invalid
-        specials = []
-        for each v in meta.videos
-            if v.season <> invalid and v.episode <> invalid
-                label = "T" + v.season.toStr() + " E" + v.episode.toStr()
-                epName = ""
-                if v.name <> invalid then epName = v.name
-                if v.title <> invalid then epName = v.title
-                if epName <> "" then label = label + "   " + epName
-                entry = { label: label, id: v.id, title: meta.name + " " + label }
-                if v.season = 0
-                    specials.push(entry)
-                else
-                    m.entries.push(entry)
-                end if
-            end if
-        end for
-        for each e in specials
-            m.entries.push(e)
-        end for
+        buildSeasons(meta)
+        if m.seasons.count() = 1
+            showEpisodes(0)
+        else
+            showSeasons()
+        end if
     else
-        m.entries.push({ label: "Ver streams", id: m.imdb, title: meta.name })
+        m.level = "movie"
+        m.entries = [{ label: "Ver streams", id: m.imdb, title: meta.name }]
+        m.listTitle.text = ""
+        m.hint.text = "OK: ver streams     Voltar: catalogo"
+        fillList(["Ver streams"])
     end if
-    for each e in m.entries
+end sub
+
+' Agrupa os episodios por temporada (1, 2, 3... e Especiais por ultimo).
+sub buildSeasons(meta as object)
+    groups = {}
+    nums = []
+    for each v in meta.videos
+        if v.season <> invalid and v.episode <> invalid
+            key = v.season.toStr()
+            if not groups.DoesExist(key)
+                groups[key] = []
+                nums.push(v.season)
+            end if
+            epName = ""
+            if v.name <> invalid then epName = v.name
+            if v.title <> invalid then epName = v.title
+            label = "E" + v.episode.toStr()
+            if epName <> "" then label = label + "   " + epName
+            seasonTag = "T" + v.season.toStr()
+            groups[key].push({ label: label, id: v.id, title: meta.name + " " + seasonTag + " E" + v.episode.toStr() })
+        end if
+    end for
+    nums.Sort()
+    ordered = []
+    for each n in nums
+        if n > 0 then ordered.push(n)
+    end for
+    for each n in nums
+        if n = 0 then ordered.push(n)
+    end for
+
+    m.seasons = []
+    for each n in ordered
+        eps = groups[n.toStr()]
+        name = "Temporada " + n.toStr()
+        if n = 0 then name = "Especiais"
+        m.seasons.push({ name: name, eps: eps })
+    end for
+end sub
+
+sub showSeasons()
+    m.level = "seasons"
+    m.entries = []
+    labels = []
+    for each s in m.seasons
+        labels.push(s.name + "   (" + s.eps.count().toStr() + " episodios)")
+        m.entries.push({ season: true })
+    end for
+    m.listTitle.text = "Temporadas"
+    m.hint.text = "OK: abrir     Voltar: catalogo"
+    fillList(labels)
+    m.actions.jumpToItem = m.curSeason
+end sub
+
+sub showEpisodes(idx as integer)
+    m.level = "episodes"
+    m.curSeason = idx
+    season = m.seasons[idx]
+    m.entries = season.eps
+    labels = []
+    for each e in season.eps
+        labels.push(e.label)
+    end for
+    m.listTitle.text = season.name
+    if m.seasons.count() > 1
+        m.hint.text = "OK: ver streams     Voltar: temporadas"
+    else
+        m.hint.text = "OK: ver streams     Voltar: catalogo"
+    end if
+    fillList(labels)
+end sub
+
+sub fillList(labels as object)
+    c = CreateObject("roSGNode", "ContentNode")
+    for each l in labels
         n = c.createChild("ContentNode")
-        n.title = e.label
+        n.title = l
     end for
     m.actions.content = c
     if m.top.isInFocusChain() then m.actions.setFocus(true)
@@ -113,6 +186,19 @@ end function
 sub onSelect()
     i = m.actions.itemSelected
     if i < 0 or i >= m.entries.count() then return
+    if m.level = "seasons"
+        showEpisodes(i)
+        return
+    end if
     e = m.entries[i]
     m.top.play = { id: m.kind + "/" + e.id, title: e.title, runtime: m.runtime }
 end sub
+
+' Voltar nos episodios leva as temporadas; fora disso o MainScene cuida.
+function onKeyEvent(key as string, press as boolean) as boolean
+    if press and key = "back" and m.level = "episodes" and m.seasons.count() > 1
+        showSeasons()
+        return true
+    end if
+    return false
+end function

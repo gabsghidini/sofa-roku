@@ -18,6 +18,7 @@ sub init()
     m.menuData = []
     m.extSubs = []
     m.subTasks = []
+    m.prefsApplied = false
     m.menu.observeField("itemSelected", "onMenuSelect")
     m.video.observeField("state", "onVideoState")
     m.poll.observeField("fire", "onPoll")
@@ -49,6 +50,7 @@ sub onStream()
     clearBuffer()
     closeMenu()
     m.extSubs = []
+    m.prefsApplied = false
     fetchSubtitles(data)
     m.hint.text = "Voltar: cancelar"
     m.status.color = "0x9B82FFFF"
@@ -159,7 +161,7 @@ sub onVideoState()
     if m.phase <> "playing" then return
 
     if state = "playing"
-        logTracks()
+        applyPrefs()
         if m.userPaused
             ' o Roku retomou sozinho depois do buffer; mantem a pausa pedida
             m.video.control = "pause"
@@ -184,17 +186,32 @@ sub onVideoState()
     end if
 end sub
 
-sub logTracks()
-    a = m.video.availableAudioTracks
-    s = m.video.availableSubtitleTracks
-    na = 0
-    ns = 0
-    if a <> invalid then na = a.count()
-    if s <> invalid then ns = s.count()
-    print "[tracks] audio="; na; " legendas="; ns; " externas="; m.extSubs.count()
-    if a <> invalid
-        for each tr in a
-            print "[tracks]   audio: "; tr.Track; " | "; tr.Language; " | "; tr.Name
+' Aplica o idioma preferido de audio e legenda (Configuracoes) uma vez por video.
+sub applyPrefs()
+    if m.prefsApplied then return
+    audio = m.video.availableAudioTracks
+    subs = m.video.availableSubtitleTracks
+    if audio = invalid and subs = invalid then return
+    m.prefsApplied = true
+
+    prefA = regRead("prefAudio")
+    if prefA <> "" and audio <> invalid
+        for each tr in audio
+            if langMatches(tr.Language, prefA)
+                if tr.Track <> m.video.currentAudioTrack then m.video.audioTrack = tr.Track
+                exit for
+            end if
+        end for
+    end if
+
+    prefS = regRead("prefSub")
+    if prefS <> "" and subs <> invalid
+        for each tr in subs
+            if langMatches(tr.Language, prefS)
+                m.video.subtitleTrack = tr.TrackName
+                m.video.globalCaptionMode = "On"
+                exit for
+            end if
         end for
     end if
 end sub
@@ -231,6 +248,7 @@ function transcodeUrl() as string
 end function
 
 sub fail(msg as string)
+    logError(msg)
     m.phase = "error"
     m.poll.control = "stop"
     m.video.visible = false
