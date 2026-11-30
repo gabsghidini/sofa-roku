@@ -96,7 +96,13 @@ function libraryItems(data as object) as object
             if isShow and watched <> invalid and watched > 0
                 stamp = ""
                 if it.state.lastWatched <> invalid then stamp = it.state.lastWatched
-                found.push({ t: stamp, id: it.type + "/" + it["_id"], name: it.name, poster: it.poster, bg: it.background })
+                ' ponto de retomada: episodio (video_id) e tempo, salvo se ainda nao passou de 90%
+                videoId = ""
+                if it.state.video_id <> invalid then videoId = it.state.video_id
+                offMs = 0
+                total = it.state.duration
+                if total <> invalid and total > 0 and watched < total * 0.9 then offMs = Int(watched)
+                found.push({ t: stamp, id: it.type + "/" + it["_id"], name: it.name, poster: it.poster, bg: it.background, vid: videoId, offMs: offMs })
             end if
         end if
     end for
@@ -117,7 +123,9 @@ sub buildRows()
                 count = 0
                 for each li in items
                     item = row.createChild("ContentNode")
+                    ' id carrega o ponto de retomada: "tipo/imdb|episodio|milissegundos"
                     item.id = li.id
+                    if li.vid <> "" then item.id = li.id + "|" + li.vid + "|" + li.offMs.toStr()
                     item.title = li.name
                     if li.poster <> invalid then item.HDPosterUrl = li.poster
                     if li.bg <> invalid and li.bg <> "" then item.HDBackgroundImageUrl = li.bg
@@ -201,7 +209,7 @@ sub updateHero(rowIdx as integer, colIdx as integer)
     if row = invalid then return
     item = row.getChild(colIdx)
     if item = invalid then return
-    m.heroId = item.id
+    m.heroId = baseId(item.id)
     m.heroTitle.text = item.title
     m.heroMeta.text = item.shortDescriptionLine1
     m.heroDesc.text = item.description
@@ -212,8 +220,14 @@ sub updateHero(rowIdx as integer, colIdx as integer)
     end if
     m.heroBg.uri = ""
     ' sem fundo no item (ex: Continuar assistindo): busca no catalogo, com cache
-    if item.id <> invalid and item.id <> "" then loadHeroMeta(item.id)
+    if item.id <> invalid and item.id <> "" then loadHeroMeta(baseId(item.id))
 end sub
+
+' "series/tt123|tt123:1:5|90000" vira "series/tt123" (sem o ponto de retomada).
+function baseId(id as dynamic) as string
+    if id = invalid then return ""
+    return id.Split("|")[0]
+end function
 
 sub loadHeroMeta(id as string)
     if m.metaCache.DoesExist(id)

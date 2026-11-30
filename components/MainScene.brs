@@ -23,6 +23,19 @@ end sub
 ' Deep link do Roku (contentId): abre direto um titulo ou as configuracoes.
 sub onDeeplink()
     id = m.top.deeplink
+    ' "streams:movie/tt..." abre a lista de streams; "gate:<infoHash>" abre a tela de espera do torrent
+    if Left(id, 8) = "streams:"
+        target = Mid(id, 9)
+        showStreams({ id: target, title: target, lib: invalid })
+        return
+    else if Left(id, 5) = "gate:"
+        m.view = "player"
+        m.player.stream = { title: "Sintel", kind: "movie", id: "tt1727587", runtime: 15, stream: { infoHash: Mid(id, 6) } }
+        hideAll()
+        m.player.visible = true
+        m.player.setFocus(true)
+        return
+    end if
     if id = "settings"
         showSettings()
     else if id.Instr("/") > 0

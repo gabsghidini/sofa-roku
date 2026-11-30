@@ -120,6 +120,9 @@ sub load(url as string, fmt as string, autostart as boolean)
     c.url = url
     c.title = m.top.stream.title
     c.streamFormat = fmt
+    ' retomada: comeca no ponto salvo da biblioteca (em segundos)
+    resume = m.top.stream.resumeMs
+    if resume <> invalid and resume > 0 then c.PlayStart = Int(resume / 1000)
     if m.extSubs.count() > 0 then c.SubtitleTracks = m.extSubs
     m.video.content = c
     if autostart

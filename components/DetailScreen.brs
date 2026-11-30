@@ -69,7 +69,13 @@ sub onItem()
     m.still.visible = false
     m.bg.uri = ""
     m.actions.content = CreateObject("roSGNode", "ContentNode")
-    parts = m.top.item.Split("/")
+    ' item pode vir de "Continuar assistindo": "tipo/imdb|episodio|milissegundos"
+    pieces = m.top.item.Split("|")
+    m.resumeVideo = ""
+    m.resumeMs = 0
+    if pieces.count() >= 2 then m.resumeVideo = pieces[1]
+    if pieces.count() >= 3 then m.resumeMs = pieces[2].toInt()
+    parts = pieces[0].Split("/")
     if parts.count() < 2 then return
     m.kind = parts[0]
     m.imdb = parts[1]
@@ -123,7 +129,14 @@ sub onMeta(event as object)
 
     if m.kind = "series" and meta.videos <> invalid
         buildSeasons(meta)
-        if m.seasons.count() = 1
+        resumeAt = findResume()
+        if resumeAt <> invalid
+            ' veio de "Continuar assistindo": abre direto no episodio em que parou
+            m.curSeason = resumeAt.season
+            showEpisodes(resumeAt.season)
+            m.actions.jumpToItem = resumeAt.episode
+            updatePanel(resumeAt.episode)
+        else if m.seasons.count() = 1
             showEpisodes(0)
         else
             showSeasons()
@@ -186,6 +199,21 @@ sub buildSeasons(meta as object)
         m.seasons.push({ name: name, eps: eps })
     end for
 end sub
+
+' Acha o episodio salvo na biblioteca e marca o titulo dele. Devolve { season, episode } ou invalid.
+function findResume() as dynamic
+    if m.resumeVideo = "" then return invalid
+    for si = 0 to m.seasons.count() - 1
+        eps = m.seasons[si].eps
+        for ei = 0 to eps.count() - 1
+            if eps[ei].id = m.resumeVideo
+                eps[ei].label = eps[ei].label + "   (continuar)"
+                return { season: si, episode: ei }
+            end if
+        end for
+    end for
+    return invalid
+end function
 
 sub showSeasons()
     m.level = "seasons"
@@ -257,7 +285,10 @@ sub onSelect()
     e = m.entries[i]
     ' lib: dados pra gravar o progresso na biblioteca (id do titulo, nome, poster e episodio)
     lib = { id: m.imdb, type: m.kind, name: m.name, poster: m.posterUrl, bg: m.bgUrl, videoId: e.id }
-    m.top.play = { id: m.kind + "/" + e.id, title: e.title, runtime: m.runtime, lib: lib }
+    ' retoma de onde parou so no episodio (ou filme) que veio de "Continuar assistindo"
+    resumeMs = 0
+    if m.resumeVideo <> "" and e.id = m.resumeVideo then resumeMs = m.resumeMs
+    m.top.play = { id: m.kind + "/" + e.id, title: e.title, runtime: m.runtime, lib: lib, resumeMs: resumeMs }
 end sub
 
 ' Voltar nos episodios leva as temporadas; fora disso o MainScene cuida.

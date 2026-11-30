@@ -210,7 +210,7 @@ sub onSelect()
     i = m.list.itemSelected
     if i < 0 or i >= m.shown.count() then return
     it = m.shown[i]
-    m.top.picked = { title: m.top.target.title, label: it.title, meta: it.meta, stream: it.stream, kind: m.kind, id: m.id, runtime: m.top.target.runtime, lib: m.top.target.lib }
+    m.top.picked = { title: m.top.target.title, label: it.title, meta: it.meta, stream: it.stream, kind: m.kind, id: m.id, runtime: m.top.target.runtime, lib: m.top.target.lib, resumeMs: m.top.target.resumeMs }
 end sub
 
 function onKeyEvent(key as string, press as boolean) as boolean
