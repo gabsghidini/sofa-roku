@@ -19,12 +19,17 @@ Stremio que roda no computador e converte o torrent em video pro Roku. O computa
 ## Instalacao (uma vez so)
 
 ### 1. No computador: instalar o servidor
-1. Baixe o **Stremio Service** em https://www.stremio.com/downloads (procure por "Stremio Service").
-2. Instale e abra. Ele fica rodando em segundo plano (aparece um icone perto do relogio).
+1. Baixe o **Stremio Service** (oficial, gratis) em https://github.com/Stremio/stremio-service/releases/latest
+   - **Windows:** baixe `stremio-service-windows.zip`, extraia a pasta num lugar fixo (ex: `Documentos\StremioService`)
+     e de dois cliques em `stremio-service.exe`. Nao tem instalador.
+   - **Mac:** baixe `StremioService.dmg`, arraste pra Aplicativos e abra. Se o Mac bloquear, clique com o
+     botao direito no app e escolha **Abrir**.
+2. Deixe o programa aberto. Ele roda em segundo plano (icone perto do relogio, ou na barra de menu do Mac).
 3. Descubra o IP do computador na rede:
    - Windows: abra o Prompt de Comando e digite `ipconfig`. Procure "Endereco IPv4" (algo como `192.168.0.20`).
    - Mac: Ajustes do Sistema, Wi-Fi, Detalhes, e veja o "Endereco IP".
-4. Se o Windows perguntar sobre o firewall, permita o acesso na **rede privada**.
+4. Se o Windows perguntar sobre o firewall, marque **Redes privadas** e permita o acesso.
+5. **Nao deixe o computador entrar em suspensao** enquanto assiste. Se ele dormir, o filme para.
 
 ### 2. No Roku: ligar o modo desenvolvedor
 1. Com o controle do Roku, aperte na ordem: **Home 3 vezes, Cima 2 vezes, Direita, Esquerda, Direita, Esquerda, Direita**.
