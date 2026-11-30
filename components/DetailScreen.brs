@@ -12,8 +12,43 @@ sub init()
     m.seasons = []
     m.level = "movie"
     m.curSeason = 0
+    m.still = m.top.findNode("still")
+    m.seriesInfo = ""
+    m.seriesDesc = ""
     m.actions.observeField("itemSelected", "onSelect")
+    m.actions.observeField("itemFocused", "onFocused")
     m.top.observeField("focusedChild", "onFocusChange")
+end sub
+
+' Nos episodios: imagem, data e sinopse do episodio em foco. Nas temporadas: dados da serie.
+sub onFocused()
+    if m.level <> "episodes" then return
+    updatePanel(m.actions.itemFocused)
+end sub
+
+sub updatePanel(i as integer)
+    if i < 0 or i >= m.entries.count() then return
+    e = m.entries[i]
+    if e.thumb <> invalid and e.thumb <> ""
+        m.still.uri = e.thumb
+    else
+        m.still.uri = ""
+    end if
+    tag = "T" + e.season.toStr() + " E" + e.number.toStr()
+    if e.season = 0 then tag = "Especial E" + e.number.toStr()
+    if e.released <> "" then tag = tag + "  |  " + e.released
+    m.info.text = tag
+    if e.overview <> ""
+        m.desc.text = e.overview
+    else
+        m.desc.text = "(sem sinopse para este episodio)"
+    end if
+end sub
+
+sub showSeriesInfo()
+    m.still.visible = false
+    m.info.text = m.seriesInfo
+    m.desc.text = m.seriesDesc
 end sub
 
 sub onFocusChange()
@@ -29,6 +64,7 @@ sub onItem()
     m.entries = []
     m.seasons = []
     m.level = "movie"
+    m.still.visible = false
     m.actions.content = CreateObject("roSGNode", "ContentNode")
     parts = m.top.item.Split("/")
     if parts.count() < 2 then return
@@ -74,7 +110,10 @@ sub onMeta(event as object)
         info = info + b
     end for
     m.info.text = info
-    if meta.description <> invalid then m.desc.text = meta.description
+    m.seriesInfo = info
+    m.seriesDesc = ""
+    if meta.description <> invalid then m.seriesDesc = meta.description
+    m.desc.text = m.seriesDesc
 
     if m.kind = "series" and meta.videos <> invalid
         buildSeasons(meta)
@@ -85,6 +124,8 @@ sub onMeta(event as object)
         end if
     else
         m.level = "movie"
+        m.actions.itemSize = [820, 44]
+        m.still.visible = false
         m.entries = [{ label: "Ver streams", id: m.imdb, title: meta.name }]
         m.listTitle.text = ""
         m.hint.text = "OK: ver streams     Voltar: catalogo"
@@ -109,7 +150,17 @@ sub buildSeasons(meta as object)
             label = "E" + v.episode.toStr()
             if epName <> "" then label = label + "   " + epName
             seasonTag = "T" + v.season.toStr()
-            groups[key].push({ label: label, id: v.id, title: meta.name + " " + seasonTag + " E" + v.episode.toStr() })
+            overview = ""
+            if v.overview <> invalid then overview = v.overview
+            if overview = "" and v.description <> invalid then overview = v.description
+            released = ""
+            if v.released <> invalid then released = Left(v.released, 10)
+            thumb = ""
+            if v.thumbnail <> invalid then thumb = v.thumbnail
+            groups[key].push({
+                label: label, id: v.id, title: meta.name + " " + seasonTag + " E" + v.episode.toStr(),
+                overview: overview, released: released, thumb: thumb, season: v.season, number: v.episode
+            })
         end if
     end for
     nums.Sort()
@@ -140,6 +191,8 @@ sub showSeasons()
     end for
     m.listTitle.text = "Temporadas"
     m.hint.text = "OK: abrir     Voltar: catalogo"
+    m.actions.itemSize = [820, 44]
+    showSeriesInfo()
     fillList(labels)
     m.actions.jumpToItem = m.curSeason
 end sub
@@ -159,7 +212,10 @@ sub showEpisodes(idx as integer)
     else
         m.hint.text = "OK: ver streams     Voltar: catalogo"
     end if
+    m.actions.itemSize = [440, 44]
+    m.still.visible = true
     fillList(labels)
+    updatePanel(0)
 end sub
 
 sub fillList(labels as object)

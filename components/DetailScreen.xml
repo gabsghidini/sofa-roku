@@ -2,8 +2,7 @@
 <component name="DetailScreen" extends="Group">
     <interface>
         <field id="item" type="string" alwaysNotify="true" onChange="onItem" />
-        <field id="play" type="assocarray" alwaysNotify="true" />
-    </interface>
+        <field id="play" type="assocarray" alwaysNotify="true" />    </interface>
     <script type="text/brightscript" uri="pkg:/components/DetailScreen.brs" />
     <children>
         <Poster id="poster" translation="[60,60]" width="300" height="450" loadWidth="300" loadHeight="450" loadDisplayMode="scaleToFit" />
@@ -12,6 +11,7 @@
         <Label id="desc" translation="[400,205]" width="820" height="130" wrap="true" maxLines="4" lineSpacing="2" font="font:SmallestSystemFont" />
         <Label id="listTitle" translation="[400,340]" width="820" font="font:SmallBoldSystemFont" color="0xAAAAAAFF" />
         <LabelList id="actions" translation="[400,375]" itemSize="[820,44]" numRows="5" itemSpacing="[0,4]" />
+        <Poster id="still" translation="[860,375]" width="360" height="203" loadWidth="360" loadHeight="203" loadDisplayMode="scaleToFit" visible="false" />
         <Label id="hint" translation="[60,652]" width="1160" text="OK: abrir     Voltar: catalogo" font="font:SmallestSystemFont" color="0x888888FF" />
     </children>
 </component>

@@ -83,10 +83,11 @@ O Sofa deixa de funcionar e e preciso instalar de novo se ligar outra vez.
 
 ## Usando
 
-- Na home, a linha **Continuar assistindo** mostra os titulos que voce comecou em outros aparelhos
-  (le a biblioteca da sua conta Stremio; o Sofa ainda nao grava o ponto onde voce parou).
+- Na home, a linha **Continuar assistindo** mostra os titulos que voce comecou, inclusive em outros
+  aparelhos. O Sofa grava na sua conta Stremio o ponto onde voce parou (a cada 30 s, ao pausar e ao sair).
 - **Cima** na home: buscar filme ou serie.
-- Series: escolha a **temporada**, depois o episodio. **Voltar** nos episodios volta pras temporadas.
+- Series: escolha a **temporada**, depois o episodio. Ao percorrer os episodios, aparecem a **imagem**,
+  a **data** e a **sinopse** de cada um. **Voltar** nos episodios volta pras temporadas.
 - Escolha um titulo, depois um stream. Prefira os de **mais seeds** e 1080p ou menos.
 - Na tela de espera, aguarde o aviso verde **"Pode assistir sem travar"** e aperte **OK**.
 - Durante o filme: **Play/OK** pausa (o download continua), **Esquerda/Direita** pulam 10 s,

@@ -212,13 +212,21 @@ sub applyPrefs()
 
     prefS = regRead("prefSub")
     if prefS <> "" and subs <> invalid
+        best = invalid
         for each tr in subs
             if langMatches(tr.Language, prefS)
-                m.video.subtitleTrack = tr.TrackName
-                m.video.globalCaptionMode = "On"
-                exit for
+                ' portugues: a faixa do Brasil (pob, pt-br) ganha das demais
+                if best = invalid then best = tr
+                if prefS = "por" and isBrazilian(tr.Language) then
+                    best = tr
+                    exit for
+                end if
             end if
         end for
+        if best <> invalid
+            m.video.subtitleTrack = best.TrackName
+            m.video.globalCaptionMode = "On"
+        end if
     end if
 end sub
 

@@ -123,6 +123,13 @@ function nextPref(code as string) as string
     return ""
 end function
 
+' Faixa marcada como portugues do Brasil?
+function isBrazilian(lang as dynamic) as boolean
+    if lang = invalid then return false
+    t = LCase(lang)
+    return t = "pob" or t = "ptbr" or t = "pt-br" or t = "pt_br"
+end function
+
 ' A faixa (por, pt, pob, pt-br...) corresponde ao idioma preferido?
 function langMatches(trackLang as dynamic, pref as string) as boolean
     if trackLang = invalid or pref = "" then return false
