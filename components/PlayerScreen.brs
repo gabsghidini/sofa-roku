@@ -38,6 +38,7 @@ sub init()
     m.hash = ""
     m.idx = ""
     m.size = 0#
+    m.prefetch = invalid
 end sub
 
 sub onStream()
@@ -276,8 +277,35 @@ function transcodeUrl() as string
     return serverBase() + "/hlsv2/" + id + "/master.m3u8?mediaURL=" + media.EncodeUriComponent() +"&videoCodecs=h264&audioCodecs=aac&maxAudioChannels=2"
 end function
 
+' ---- download a frente enquanto pausado (o servidor so baixa o que alguem le) ----
+sub startPrefetch()
+    stopPrefetch()
+    if m.hash = "" or m.idx = "" or m.size <= 0 then return
+    startMB = 0
+    dur = m.video.duration
+    if dur <= 0 and m.top.stream.runtime <> invalid then dur = m.top.stream.runtime * 60
+    if dur > 0
+        ' ponto do arquivo onde o video esta, menos uma folga de 2 MB
+        startMB = Int((m.video.position / dur) * (m.size / 1048576)) - 2
+        if startMB < 0 then startMB = 0
+    end if
+    t = CreateObject("roSGNode", "PrefetchTask")
+    t.input = { url: m.rawUrl, startMB: startMB, sizeMB: Int(m.size / 1048576) }
+    m.prefetch = t
+    t.control = "RUN"
+    print "[prefetch] baixando a frente a partir de "; startMB; " MB"
+end sub
+
+sub stopPrefetch()
+    if m.prefetch <> invalid
+        m.prefetch.control = "STOP"
+        m.prefetch = invalid
+    end if
+end sub
+
 sub fail(msg as string)
     logError(msg)
+    stopPrefetch()
     m.saveTimer.control = "stop"
     m.phase = "error"
     m.poll.control = "stop"
@@ -364,12 +392,19 @@ sub onStats(event as object)
     else if speed <= 0
         ' no comeco o download ainda nao arrancou: isso e normal, nao e erro
         waited = CreateObject("roDateTime").AsSeconds() - m.gateSince
-        if m.phase = "gate" and waited < 15
+        if total > 0 and dl >= total * 0.995
+            m.verdict.color = "0x5BE38AFF"
+            m.verdict.text = "Download completo"
+            m.barFill.uri = "pkg:/images/bar_green.9.png"
+        else if m.phase = "gate" and waited < 15
             m.verdict.color = "0xCCCCCCFF"
             m.verdict.text = "Iniciando o download..."
-        else
+        else if m.phase = "gate"
             m.verdict.color = "0xFFD166FF"
             m.verdict.text = "Download parado. Se nao andar, tente outro stream."
+        else
+            m.verdict.color = "0xCCCCCCFF"
+            m.verdict.text = "Aguardando novos dados..."
         end if
     else
         m.verdict.color = "0xCCCCCCFF"
@@ -417,12 +452,14 @@ function onKeyEvent(key as string, press as boolean) as boolean
             m.stats.text = ""
             m.hint.text = ""
             clearBuffer()
+            stopPrefetch()
             m.video.control = "resume"
         else
             m.userPaused = true
             m.video.control = "pause"
             saveProgress("pause")
             showPausedOverlay()
+            startPrefetch()
             onPoll()
         end if
         return true
@@ -669,6 +706,7 @@ sub onSaved(event as object)
 end sub
 
 sub onStop()
+    stopPrefetch()
     saveProgress("exit")
     m.saveTimer.control = "stop"
     closeMenu()
