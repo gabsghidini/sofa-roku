@@ -32,9 +32,42 @@ Stremio que roda no computador e converte o torrent em video pro Roku. O computa
 5. **Nao deixe o computador entrar em suspensao** enquanto assiste. Se ele dormir, o filme para.
 
 ### 2. No Roku: ligar o modo desenvolvedor
-1. Com o controle do Roku, aperte na ordem: **Home 3 vezes, Cima 2 vezes, Direita, Esquerda, Direita, Esquerda, Direita**.
-2. Na tela que abrir, ative o modo desenvolvedor, aceite os termos e crie uma **senha** (anote).
-3. Anote o **IP do Roku** que aparece na tela (ou em Configuracoes, Rede, Sobre).
+
+O modo desenvolvedor e o que deixa instalar o app Sofa no Roku. Voce so faz isso uma vez, e nao
+muda nada no uso normal do Roku (Netflix, YouTube etc. continuam iguais). Use o **controle remoto de
+verdade** do Roku (o aplicativo de celular pode nao aceitar a sequencia).
+
+**Passo a passo**
+
+1. Ligue a TV e va para a **tela inicial do Roku** (a que mostra os canais). Precisa estar nela.
+2. No controle, aperte **rapido e sem pausa**, nesta ordem:
+   - **Home** (botao da casinha) **3 vezes**
+   - **Seta pra cima** **2 vezes**
+   - **Seta pra direita**, **esquerda**, **direita**, **esquerda**, **direita**
+3. Abre a tela **Developer Settings** (Configuracoes do desenvolvedor). Se nao abrir, veja a tabela
+   "Se a sequencia nao funcionar" logo abaixo.
+4. Selecione **Enable installer and restart** e aperte OK.
+5. Vai aparecer o contrato de licenca. Va ate o fim (seta pra baixo) e selecione **I Agree**.
+6. Na tela seguinte, escolha **Create a webserver password** e digite uma senha (so letras e numeros,
+   por exemplo `sofa1234`). **Anote essa senha**, voce vai usar no passo 3.
+7. Selecione **Set password and reboot**. O Roku reinicia sozinho (leva cerca de 1 minuto).
+8. Quando voltar, repita a sequencia do passo 2 para abrir a tela do desenvolvedor de novo. Ela mostra
+   o endereco do seu Roku, algo como `http://192.168.0.30`. **Anote esse IP.**
+   - Outro jeito de ver o IP: Configuracoes, Rede, Sobre.
+9. Aperte **Voltar** para sair da tela. O Roku ja esta pronto.
+
+**Se a sequencia nao funcionar**
+
+| Sintoma | O que fazer |
+|---|---|
+| A tela nao abre | Va pra tela inicial e tente de novo mais **rapido**. Aperte os botoes sem pausar entre eles. |
+| Abre outra tela (menu, busca) | Voce estava fora da tela inicial. Aperte Home uma vez, espere carregar e recomece. |
+| Nao tem botao Home com casinha | Use o botao que leva a tela inicial dos canais. Em alguns controles ele e so uma casa sem texto. |
+| Controle de celular nao funciona | Use o controle fisico. Se so tiver o celular, peça emprestado ou compre um controle simples. |
+| "Enable installer" nao aparece | O Roku pode estar desatualizado. Va em Configuracoes, Sistema, Atualizacao do sistema, e atualize. |
+
+**Pra desligar depois:** abra a mesma tela do desenvolvedor e escolha **Disable developer mode**.
+O Sofa deixa de funcionar e e preciso instalar de novo se ligar outra vez.
 
 ### 3. Instalar o app no Roku
 1. No navegador de um computador ou celular na **mesma rede**, abra `http://IP-DO-ROKU` (ex: `http://192.168.0.30`).
