@@ -13,6 +13,8 @@ sub init()
     m.level = "movie"
     m.curSeason = 0
     m.still = m.top.findNode("still")
+    m.bg = m.top.findNode("bg")
+    m.bgUrl = ""
     m.seriesInfo = ""
     m.seriesDesc = ""
     m.actions.observeField("itemSelected", "onSelect")
@@ -65,6 +67,7 @@ sub onItem()
     m.seasons = []
     m.level = "movie"
     m.still.visible = false
+    m.bg.uri = ""
     m.actions.content = CreateObject("roSGNode", "ContentNode")
     parts = m.top.item.Split("/")
     if parts.count() < 2 then return
@@ -88,6 +91,9 @@ sub onMeta(event as object)
     m.name = meta.name
     m.posterUrl = ""
     if meta.poster <> invalid then m.posterUrl = meta.poster
+    m.bgUrl = ""
+    if meta.background <> invalid then m.bgUrl = meta.background
+    m.bg.uri = m.bgUrl
     m.runtime = parseRuntime(meta.runtime)
     m.title.text = meta.name
     if meta.poster <> invalid then m.poster.uri = meta.poster
@@ -250,7 +256,7 @@ sub onSelect()
     end if
     e = m.entries[i]
     ' lib: dados pra gravar o progresso na biblioteca (id do titulo, nome, poster e episodio)
-    lib = { id: m.imdb, type: m.kind, name: m.name, poster: m.posterUrl, videoId: e.id }
+    lib = { id: m.imdb, type: m.kind, name: m.name, poster: m.posterUrl, bg: m.bgUrl, videoId: e.id }
     m.top.play = { id: m.kind + "/" + e.id, title: e.title, runtime: m.runtime, lib: lib }
 end sub
 

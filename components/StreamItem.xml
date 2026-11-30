@@ -6,7 +6,9 @@
     </interface>
     <script type="text/brightscript" uri="pkg:/components/StreamItem.brs" />
     <children>
-        <Label id="name" translation="[16,6]" width="1120" height="32" font="font:SmallSystemFont" />
-        <Label id="meta" translation="[16,38]" width="1120" height="28" font="font:SmallestSystemFont" color="0xAAAAAAFF" />
+        <Poster id="soft" translation="[0,0]" width="1160" height="72" uri="pkg:/images/pill_soft.9.png" />
+        <Poster id="hot" translation="[0,0]" width="1160" height="72" uri="pkg:/images/pill_focus.9.png" visible="false" />
+        <Label id="name" translation="[28,8]" width="1100" height="32" font="font:SmallSystemFont" />
+        <Label id="meta" translation="[28,40]" width="1100" height="26" font="font:SmallestSystemFont" color="0xAAAAAAFF" />
     </children>
 </component>

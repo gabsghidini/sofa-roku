@@ -9,7 +9,7 @@
     <children>
         <Label id="title" translation="[340,36]" width="600" font="font:LargeBoldSystemFont" />
         <Label id="help" translation="[340,92]" width="600" height="70" wrap="true" font="font:SmallestSystemFont" color="0xAAAAAAFF" text="O servidor e o Stremio Service rodando num computador da sua casa. Digite o IP dele, por exemplo 192.168.0.20" />
-        <LabelList id="list" translation="[340,170]" itemSize="[600,46]" numRows="8" itemSpacing="[0,4]" />
+        <MarkupList id="list" translation="[340,170]" itemComponentName="PillItem" itemSize="[600,46]" numRows="8" itemSpacing="[0,6]" focusBitmapUri="pkg:/images/focus_none.9.png" focusFootprintBitmapUri="pkg:/images/focus_none.9.png" />
         <Label id="status" translation="[340,585]" width="600" height="70" wrap="true" font="font:SmallestSystemFont" color="0xAAAAAAFF" />
     </children>
 </component>

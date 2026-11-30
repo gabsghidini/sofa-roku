@@ -6,12 +6,16 @@
     <script type="text/brightscript" uri="pkg:/components/DetailScreen.brs" />
     <script type="text/brightscript" uri="pkg:/components/utils.brs" />
     <children>
+        <!-- fundo do titulo, escurecido -->
+        <Poster id="bg" translation="[0,0]" width="1280" height="720" loadWidth="1280" loadHeight="720" loadDisplayMode="scaleToZoom" />
+        <Poster translation="[0,0]" width="1280" height="720" loadDisplayMode="scaleToFill" uri="pkg:/images/hero_fade_left.png" />
+        <Rectangle translation="[0,0]" width="1280" height="720" color="0x0C0B1A99" />
         <Poster id="poster" translation="[60,60]" width="300" height="450" loadWidth="300" loadHeight="450" loadDisplayMode="scaleToFit" />
         <Label id="title" translation="[400,60]" width="820" height="110" wrap="true" maxLines="2" font="font:LargeBoldSystemFont" />
         <Label id="info" translation="[400,160]" width="820" font="font:SmallSystemFont" color="0x9B82FFFF" />
         <Label id="desc" translation="[400,205]" width="820" height="130" wrap="true" maxLines="4" lineSpacing="2" font="font:SmallestSystemFont" />
         <Label id="listTitle" translation="[400,340]" width="820" font="font:SmallBoldSystemFont" color="0xAAAAAAFF" />
-        <LabelList id="actions" translation="[400,375]" itemSize="[820,44]" numRows="5" itemSpacing="[0,4]" />
+        <MarkupList id="actions" translation="[400,375]" itemComponentName="PillItem" itemSize="[820,44]" numRows="5" itemSpacing="[0,6]" focusBitmapUri="pkg:/images/focus_none.9.png" focusFootprintBitmapUri="pkg:/images/focus_none.9.png" />
         <Poster id="still" translation="[860,375]" width="360" height="203" loadWidth="360" loadHeight="203" loadDisplayMode="scaleToFit" visible="false" />
         <Label id="hint" translation="[60,652]" width="1160" text="OK: abrir     Voltar: catalogo" font="font:SmallestSystemFont" color="0x888888FF" />
     </children>

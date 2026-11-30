@@ -11,6 +11,7 @@ sub init()
     m.barBg = m.top.findNode("barBg")
     m.barFill = m.top.findNode("barFill")
     m.poll = m.top.findNode("poll")
+    m.pbg = m.top.findNode("pbg")
     m.menu = m.top.findNode("menu")
     m.menuBg = m.top.findNode("menuBg")
     m.menuTitle = m.top.findNode("menuTitle")
@@ -51,6 +52,8 @@ sub onStream()
     m.shade.visible = false
     m.title.text = data.title
     m.stats.text = ""
+    m.pbg.uri = ""
+    if data.lib <> invalid and data.lib.bg <> invalid then m.pbg.uri = data.lib.bg
     clearBuffer()
     closeMenu()
     m.extSubs = []

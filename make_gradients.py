@@ -91,4 +91,93 @@ def corner_pixel(x, y):
 
 
 ninepatch("images/corner_mask.9.png", INNER, (R, INNER - 1 - R), corner_pixel)
+
+
+def coverage(px, py, w, h, radius):
+    """Cobertura (0..1) de um retangulo arredondado, com borda suave."""
+    cx = min(max(px, radius), w - radius)
+    cy = min(max(py, radius), h - radius)
+    d = ((px - cx) ** 2 + (py - cy) ** 2) ** 0.5
+    return max(0.0, min(1.0, radius - d + 0.5))
+
+
+def pill(path, w, h, color, alpha):
+    """Pilula/retangulo arredondado como 9-patch (estica no meio, cantos fixos)."""
+    radius = h / 2
+
+    def px(x, y):
+        a = coverage(x + 0.5, y + 0.5, w, h, radius)
+        return (*color, int(alpha * a))
+
+    ninepatch(path, w, (int(radius), w - 1 - int(radius)), px) if w == h else _pill9(path, w, h, px, int(radius))
+
+
+def _pill9(path, w, h, pixel, radius):
+    """9-patch retangular (w x h): marcadores de 1 px em volta."""
+
+    def px(x, y):
+        if x == 0 or y == 0:
+            if x == 0 and y == 0:
+                return (0, 0, 0, 0)
+            if y == 0:
+                coord, lo, hi = x - 1, radius, w - 1 - radius
+            else:
+                coord, lo, hi = y - 1, radius, radius
+            return (0, 0, 0, 255) if lo <= coord <= hi else (0, 0, 0, 0)
+        return pixel(x - 1, y - 1)
+
+    write_png(path, w + 2, h + 2, px)
+
+
+# Pilula suave (fundo discreto) e pilula de foco (clara, texto escuro por cima).
+pill("images/pill_soft.9.png", 96, 48, (255, 255, 255), 36)
+pill("images/pill_focus.9.png", 96, 48, (240, 238, 255), 235)
+
+
+def supersample(fn, x, y, n=3):
+    total = 0.0
+    for i in range(n):
+        for j in range(n):
+            total += fn(x + (i + 0.5) / n, y + (j + 0.5) / n)
+    return total / (n * n)
+
+
+def in_triangle(px, py, a, b, c):
+    def sign(p1, p2, p3):
+        return (p1[0] - p3[0]) * (p2[1] - p3[1]) - (p2[0] - p3[0]) * (p1[1] - p3[1])
+
+    p = (px, py)
+    d1, d2, d3 = sign(p, a, b), sign(p, b, c), sign(p, c, a)
+    neg = d1 < 0 or d2 < 0 or d3 < 0
+    pos = d1 > 0 or d2 > 0 or d3 > 0
+    return 1.0 if not (neg and pos) else 0.0
+
+
+def mark(path, width, height, size):
+    """Marca do app: quadrado arredondado roxo com um triangulo de 'play' branco, no centro."""
+    x0, y0 = (width - size) / 2, (height - size) / 2
+    radius = size * 0.22
+    tri = (
+        (x0 + size * 0.38, y0 + size * 0.28),
+        (x0 + size * 0.38, y0 + size * 0.72),
+        (x0 + size * 0.74, y0 + size * 0.50),
+    )
+
+    def pixel(x, y):
+        sq = supersample(lambda a, b: coverage(a - x0, b - y0, size, size, radius) if 0 <= a - x0 <= size and 0 <= b - y0 <= size else 0.0, x, y)
+        if sq <= 0:
+            return (*BG, 255)
+        t = max(0.0, min(1.0, (y - y0) / size))
+        base = tuple(int(c0 + (c1 - c0) * t) for c0, c1 in zip((140, 104, 250), (96, 66, 210)))
+        play = supersample(lambda a, b: in_triangle(a, b, *tri), x, y)
+        mixed = tuple(int(b + (255 - b) * play) for b in base)
+        out = tuple(int(bg + (m - bg) * sq) for bg, m in zip(BG, mixed))
+        return (*out, 255)
+
+    write_png(path, width, height, pixel)
+
+
+mark("images/icon_hd.png", 336, 210, 130)
+mark("images/icon_sd.png", 248, 140, 88)
+mark("images/splash_hd.png", 1280, 720, 200)
 print("ok")

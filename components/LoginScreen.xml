@@ -8,7 +8,7 @@
     <children>
         <Label id="title" translation="[340,90]" width="600" text="Entrar no Stremio" font="font:LargeBoldSystemFont" />
         <Label id="sub" translation="[340,150]" width="600" text="Use sua conta Stremio ou continue sem login." font="font:SmallSystemFont" color="0xAAAAAAFF" />
-        <LabelList id="list" translation="[340,210]" itemSize="[600,56]" numRows="4" itemSpacing="[0,6]" />
+        <MarkupList id="list" translation="[340,210]" itemComponentName="PillItem" itemSize="[600,56]" numRows="4" itemSpacing="[0,8]" focusBitmapUri="pkg:/images/focus_none.9.png" focusFootprintBitmapUri="pkg:/images/focus_none.9.png" />
         <Label id="status" translation="[340,500]" width="600" height="80" wrap="true" font="font:SmallSystemFont" color="0xFFB4B4FF" />
     </children>
 </component>

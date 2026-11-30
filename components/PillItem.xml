@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="PillItem" extends="Group">
+    <interface>
+        <field id="itemContent" type="node" onChange="onContent" />
+        <field id="itemHasFocus" type="boolean" onChange="onFocus" />
+        <field id="width" type="float" onChange="onSize" />
+        <field id="height" type="float" onChange="onSize" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/components/PillItem.brs" />
+    <children>
+        <!-- a pilula e desenhada DENTRO do item (a moldura de foco do Roku vaza pra fora) -->
+        <Poster id="soft" translation="[0,0]" uri="pkg:/images/pill_soft.9.png" />
+        <Poster id="hot" translation="[0,0]" uri="pkg:/images/pill_focus.9.png" visible="false" />
+        <Label id="text" translation="[22,0]" vertAlign="center" font="font:MediumSystemFont" color="0xEEEEEEFF" />
+    </children>
+</component>

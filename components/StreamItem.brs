@@ -1,6 +1,8 @@
 sub init()
     m.name = m.top.findNode("name")
     m.meta = m.top.findNode("meta")
+    m.soft = m.top.findNode("soft")
+    m.hot = m.top.findNode("hot")
 end sub
 
 sub onContent()
@@ -12,9 +14,13 @@ end sub
 
 sub onFocus()
     if m.top.itemHasFocus
-        m.name.color = "0x111111FF"
-        m.meta.color = "0x444444FF"
+        m.hot.visible = true
+        m.soft.visible = false
+        m.name.color = "0x1A1830FF"
+        m.meta.color = "0x55526EFF"
     else
+        m.hot.visible = false
+        m.soft.visible = true
         m.name.color = "0xFFFFFFFF"
         m.meta.color = "0xAAAAAAFF"
     end if
