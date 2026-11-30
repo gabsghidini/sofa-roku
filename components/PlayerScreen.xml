@@ -14,15 +14,15 @@
         <Rectangle translation="[0,0]" width="1280" height="720" color="0x000000B3" />
         <Video id="video" translation="[0,0]" width="1280" height="720" visible="false" enableUI="false" />
         <Rectangle id="shade" width="1280" height="720" color="0x00000099" visible="false" />
-        <Label id="title" translation="[60,230]" width="1160" horizAlign="center" font="font:MediumBoldSystemFont" />
-        <Label id="status" translation="[60,300]" width="1160" horizAlign="center" font="font:SmallSystemFont" color="0x9B82FFFF" />
-        <Label id="stats" translation="[60,350]" width="1160" horizAlign="center" font="font:SmallSystemFont" color="0xCCCCCCFF" />
+        <Label id="title" translation="[60,190]" width="1160" horizAlign="center" font="font:LargeBoldSystemFont" />
+        <Label id="status" translation="[60,262]" width="1160" horizAlign="center" font="font:SmallSystemFont" color="0x9B82FFFF" />
+        <Label id="stats" translation="[60,312]" width="1160" horizAlign="center" font="font:SmallSystemFont" color="0xCCCCCCFF" />
         <Rectangle id="menuBg" translation="[760,60]" width="460" height="600" color="0x000000E6" visible="false" />
         <Label id="menuTitle" translation="[790,82]" width="400" font="font:MediumBoldSystemFont" visible="false" />
         <MarkupList id="menu" translation="[790,140]" itemComponentName="PillItem" itemSize="[400,50]" numRows="9" itemSpacing="[0,6]" visible="false" focusBitmapUri="pkg:/images/focus_none.9.png" focusFootprintBitmapUri="pkg:/images/focus_none.9.png" />
-        <Label id="verdict" translation="[60,400]" width="1160" horizAlign="center" font="font:MediumBoldSystemFont" />
-        <Rectangle id="barBg" translation="[340,470]" width="600" height="14" color="0x333333FF" visible="false" />
-        <Rectangle id="barFill" translation="[340,470]" width="0" height="14" color="0x9B82FFFF" visible="false" />
+        <Label id="verdict" translation="[60,362]" width="1160" horizAlign="center" font="font:MediumBoldSystemFont" />
+        <Poster id="barBg" translation="[340,440]" width="600" height="14" uri="pkg:/images/bar_bg.9.png" visible="false" />
+        <Poster id="barFill" translation="[340,440]" width="14" height="14" uri="pkg:/images/bar_accent.9.png" visible="false" />
         <Label id="hint" translation="[60,652]" width="1160" horizAlign="center" font="font:SmallestSystemFont" color="0x888888FF" />
         <Timer id="poll" duration="2" repeat="true" />
         <Timer id="saveTimer" duration="30" repeat="true" />

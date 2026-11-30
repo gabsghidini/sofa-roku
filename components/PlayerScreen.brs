@@ -328,7 +328,10 @@ sub onStats(event as object)
     if total > 0
         m.barBg.visible = true
         m.barFill.visible = true
-        m.barFill.width = Int(600 * dl / total)
+        ' minimo de 14 px: a barra e uma pilula e nao desenha menor que isso
+        fillW = Int(600 * dl / total)
+        if fillW < 14 then fillW = 14
+        m.barFill.width = fillW
     end if
 
     ' veredito: o download termina antes do filme acabar? (15% de folga)
@@ -340,12 +343,12 @@ sub onStats(event as object)
         if remaining * 1.15 <= dur
             m.verdict.color = "0x5BE38AFF"
             m.verdict.text = "Pode assistir sem travar"
-            m.barFill.color = "0x5BE38AFF"
+            m.barFill.uri = "pkg:/images/bar_green.9.png"
         else
             waitSec = remaining - dur / 1.15
             m.verdict.color = "0xFFD166FF"
             m.verdict.text = "Espere mais ~" + (Int(waitSec / 60) + 1).toStr() + " min para nao travar"
-            m.barFill.color = "0xFFD166FF"
+            m.barFill.uri = "pkg:/images/bar_yellow.9.png"
         end if
     else if speed <= 0
         m.verdict.color = "0xFFB4B4FF"

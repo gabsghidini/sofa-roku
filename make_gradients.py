@@ -134,6 +134,13 @@ pill("images/pill_soft.9.png", 96, 48, (255, 255, 255), 36)
 pill("images/pill_focus.9.png", 96, 48, (240, 238, 255), 235)
 
 
+# Barra de progresso da tela de espera: trilho suave e preenchimentos coloridos (14 px de altura).
+pill("images/bar_bg.9.png", 40, 14, (255, 255, 255), 50)
+pill("images/bar_green.9.png", 40, 14, (91, 227, 138), 255)
+pill("images/bar_yellow.9.png", 40, 14, (255, 209, 102), 255)
+pill("images/bar_accent.9.png", 40, 14, ACCENT, 255)
+
+
 def supersample(fn, x, y, n=3):
     total = 0.0
     for i in range(n):
