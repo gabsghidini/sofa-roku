@@ -10,6 +10,9 @@ sub init()
     m.verdict = m.top.findNode("verdict")
     m.barBg = m.top.findNode("barBg")
     m.barFill = m.top.findNode("barFill")
+    m.ctaBg = m.top.findNode("ctaBg")
+    m.ctaText = m.top.findNode("ctaText")
+    m.gateSince = 0
     m.poll = m.top.findNode("poll")
     m.pbg = m.top.findNode("pbg")
     m.menu = m.top.findNode("menu")
@@ -129,8 +132,12 @@ sub load(url as string, fmt as string, autostart as boolean)
         startPlayback()
     else
         m.phase = "gate"
-        m.status.text = "Pronto. Espere o buffer encher e aperte OK para assistir."
-        m.hint.text = "OK: assistir agora     Voltar: cancelar"
+        m.status.text = "Baixando o inicio do filme. Aperte OK quando quiser comecar."
+        m.hint.text = "Voltar: cancelar"
+        m.gateSince = CreateObject("roDateTime").AsSeconds()
+        m.ctaText.text = "OK   Assistir agora"
+        m.ctaBg.visible = true
+        m.ctaText.visible = true
         m.video.control = "prebuffer"
         m.poll.control = "start"
         onPoll()
@@ -141,6 +148,8 @@ sub clearBuffer()
     m.verdict.text = ""
     m.barBg.visible = false
     m.barFill.visible = false
+    m.ctaBg.visible = false
+    m.ctaText.visible = false
 end sub
 
 sub startPlayback()
@@ -329,7 +338,7 @@ sub onStats(event as object)
         m.barBg.visible = true
         m.barFill.visible = true
         ' minimo de 14 px: a barra e uma pilula e nao desenha menor que isso
-        fillW = Int(600 * dl / total)
+        fillW = Int(640 * dl / total)
         if fillW < 14 then fillW = 14
         m.barFill.width = fillW
     end if
@@ -344,18 +353,27 @@ sub onStats(event as object)
             m.verdict.color = "0x5BE38AFF"
             m.verdict.text = "Pode assistir sem travar"
             m.barFill.uri = "pkg:/images/bar_green.9.png"
+            m.ctaText.text = "OK   Assistir agora"
         else
             waitSec = remaining - dur / 1.15
             m.verdict.color = "0xFFD166FF"
             m.verdict.text = "Espere mais ~" + (Int(waitSec / 60) + 1).toStr() + " min para nao travar"
             m.barFill.uri = "pkg:/images/bar_yellow.9.png"
+            m.ctaText.text = "OK   Assistir mesmo assim"
         end if
     else if speed <= 0
-        m.verdict.color = "0xFFB4B4FF"
-        m.verdict.text = "Sem velocidade no momento"
+        ' no comeco o download ainda nao arrancou: isso e normal, nao e erro
+        waited = CreateObject("roDateTime").AsSeconds() - m.gateSince
+        if m.phase = "gate" and waited < 15
+            m.verdict.color = "0xCCCCCCFF"
+            m.verdict.text = "Iniciando o download..."
+        else
+            m.verdict.color = "0xFFD166FF"
+            m.verdict.text = "Download parado. Se nao andar, tente outro stream."
+        end if
     else
         m.verdict.color = "0xCCCCCCFF"
-        m.verdict.text = "Calculando..."
+        m.verdict.text = "Calculando o tempo de espera..."
     end if
 end sub
 
