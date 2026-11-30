@@ -78,6 +78,12 @@ function langName(code as dynamic) as string
     return UCase(code)
 end function
 
+' Sinopses do catalogo vem com entidades HTML ("B&amp;B"); troca pelos caracteres.
+function cleanText(s as dynamic) as string
+    if s = invalid then return ""
+    return s.Replace("&amp;", "&").Replace("&quot;", chr(34)).Replace("&#39;", "'").Replace("&lt;", "<").Replace("&gt;", ">").Replace("&nbsp;", " ")
+end function
+
 ' ---- versao, diagnostico e preferencias ----
 function appVersion() as string
     ai = CreateObject("roAppInfo")

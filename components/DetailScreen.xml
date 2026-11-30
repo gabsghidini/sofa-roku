@@ -4,6 +4,7 @@
         <field id="item" type="string" alwaysNotify="true" onChange="onItem" />
         <field id="play" type="assocarray" alwaysNotify="true" />    </interface>
     <script type="text/brightscript" uri="pkg:/components/DetailScreen.brs" />
+    <script type="text/brightscript" uri="pkg:/components/utils.brs" />
     <children>
         <Poster id="poster" translation="[60,60]" width="300" height="450" loadWidth="300" loadHeight="450" loadDisplayMode="scaleToFit" />
         <Label id="title" translation="[400,60]" width="820" height="110" wrap="true" maxLines="2" font="font:LargeBoldSystemFont" />

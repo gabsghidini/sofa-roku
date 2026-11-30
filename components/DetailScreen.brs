@@ -112,7 +112,7 @@ sub onMeta(event as object)
     m.info.text = info
     m.seriesInfo = info
     m.seriesDesc = ""
-    if meta.description <> invalid then m.seriesDesc = meta.description
+    m.seriesDesc = cleanText(meta.description)
     m.desc.text = m.seriesDesc
 
     if m.kind = "series" and meta.videos <> invalid
@@ -151,8 +151,8 @@ sub buildSeasons(meta as object)
             if epName <> "" then label = label + "   " + epName
             seasonTag = "T" + v.season.toStr()
             overview = ""
-            if v.overview <> invalid then overview = v.overview
-            if overview = "" and v.description <> invalid then overview = v.description
+            if v.overview <> invalid then overview = cleanText(v.overview)
+            if overview = "" and v.description <> invalid then overview = cleanText(v.description)
             released = ""
             if v.released <> invalid then released = Left(v.released, 10)
             thumb = ""

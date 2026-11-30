@@ -8,11 +8,21 @@
     <script type="text/brightscript" uri="pkg:/components/HomeScreen.brs" />
     <script type="text/brightscript" uri="pkg:/components/utils.brs" />
     <children>
+        <!-- destaque: fundo do titulo em foco, escurecido pelos degrades -->
+        <Poster id="heroBg" translation="[0,0]" width="1280" height="720" loadWidth="1280" loadHeight="720" loadDisplayMode="scaleToZoom" />
+        <Poster id="fadeLeft" translation="[0,0]" width="1280" height="720" loadDisplayMode="scaleToFill" uri="pkg:/images/hero_fade_left.png" />
+        <Poster id="fadeBottom" translation="[0,0]" width="1280" height="720" loadDisplayMode="scaleToFill" uri="pkg:/images/hero_fade_bottom.png" />
+
         <Label id="brand" translation="[60,30]" text="SOFA" font="font:LargeBoldSystemFont" color="0x9B82FFFF" />
         <LabelList id="searchBtn" translation="[330,26]" itemSize="[380,48]" numRows="1" />
-        <Label id="user" translation="[760,42]" width="460" horizAlign="right" font="font:SmallestSystemFont" color="0xAAAAAAFF" />
+        <Label id="user" translation="[760,42]" width="460" horizAlign="right" font="font:SmallestSystemFont" color="0xCCCCCCFF" />
+
+        <Label id="heroTitle" translation="[60,140]" width="640" height="84" wrap="true" maxLines="2" lineSpacing="0" vertAlign="bottom" font="font:LargeBoldSystemFont" />
+        <Label id="heroMeta" translation="[60,232]" width="640" font="font:SmallSystemFont" color="0x9B82FFFF" />
+        <Label id="heroDesc" translation="[60,266]" width="620" height="84" wrap="true" maxLines="3" lineSpacing="2" font="font:SmallestSystemFont" color="0xDDDDDDFF" />
+
         <Label id="loading" translation="[60,300]" width="1160" wrap="true" text="Carregando catalogos..." />
-        <RowList id="rows" translation="[60,100]" visible="false" itemComponentName="PosterItem" numRows="2" itemSize="[1160,260]" itemSpacing="[0,45]" rowHeights="[215,215,215]" rowItemSize="[[120,215],[120,215],[120,215]]" rowItemSpacing="[[20,0],[20,0],[20,0]]" showRowLabel="[true,true,true]" rowLabelOffset="[[0,10],[0,10],[0,10]]" focusXOffset="[0,0,0]" />
+        <RowList id="rows" translation="[44,352]" visible="false" itemComponentName="PosterItem" numRows="1" itemSize="[1190,260]" itemSpacing="[0,45]" rowHeights="[215,215,215]" rowItemSize="[[120,215],[120,215],[120,215]]" rowItemSpacing="[[20,0],[20,0],[20,0]]" showRowLabel="[true,true,true]" rowLabelOffset="[[16,10],[16,10],[16,10]]" focusXOffset="[16,16,16]" focusBitmapUri="pkg:/images/focus_none.9.png" />
         <Rectangle translation="[0,610]" width="1280" height="110" color="0x0C0B1AFF" />
         <Label id="hint" translation="[60,652]" width="1160" text="OK: abrir     Cima: buscar     *: configuracoes     Voltar: sair" font="font:SmallestSystemFont" color="0x999999FF" />
     </children>

@@ -4,6 +4,9 @@ sub init()
     m.searchBtn = m.top.findNode("searchBtn")
     m.hint = m.top.findNode("hint")
     m.tasks = []
+    m.heroTasks = []
+    m.metaCache = {}
+    m.heroId = ""
     m.reqId = 0
     m.popular = invalid
     m.searching = false
@@ -15,6 +18,11 @@ sub init()
     n.title = "Buscar filme ou serie..."
     m.searchBtn.content = sc
 
+    m.heroBg = m.top.findNode("heroBg")
+    m.heroTitle = m.top.findNode("heroTitle")
+    m.heroMeta = m.top.findNode("heroMeta")
+    m.heroDesc = m.top.findNode("heroDesc")
+    m.rows.observeField("rowItemFocused", "onRowFocus")
     m.rows.observeField("rowItemSelected", "onItemSelected")
     m.searchBtn.observeField("itemSelected", "onSearchPressed")
     m.top.observeField("focusedChild", "onFocusChange")
@@ -88,7 +96,7 @@ function libraryItems(data as object) as object
             if isShow and watched <> invalid and watched > 0
                 stamp = ""
                 if it.state.lastWatched <> invalid then stamp = it.state.lastWatched
-                found.push({ t: stamp, id: it.type + "/" + it["_id"], name: it.name, poster: it.poster })
+                found.push({ t: stamp, id: it.type + "/" + it["_id"], name: it.name, poster: it.poster, bg: it.background })
             end if
         end if
     end for
@@ -112,6 +120,8 @@ sub buildRows()
                     item.id = li.id
                     item.title = li.name
                     if li.poster <> invalid then item.HDPosterUrl = li.poster
+                    if li.bg <> invalid and li.bg <> "" then item.HDBackgroundImageUrl = li.bg
+                    item.shortDescriptionLine1 = "Continuar assistindo"
                     count = count + 1
                     if count >= 20 then exit for
                 end for
@@ -131,6 +141,9 @@ sub buildRows()
                 item.id = k.kind + "/" + meta.id
                 item.title = meta.name
                 if meta.poster <> invalid then item.HDPosterUrl = meta.poster
+                if meta.background <> invalid then item.HDBackgroundImageUrl = meta.background
+                if meta.description <> invalid then item.description = cleanText(meta.description)
+                item.shortDescriptionLine1 = heroMeta(meta.releaseInfo, meta.imdbRating, k.kind)
                 count = count + 1
                 if count >= 30 then exit for
             end for
@@ -155,12 +168,84 @@ sub buildRows()
 end sub
 
 sub showContent(root as object)
-    m.rows.numRows = root.getChildCount()
     m.rows.content = root
     m.rows.jumpToRowItem = [0, 0]
     m.loading.visible = false
     m.rows.visible = true
+    updateHero(0, 0)
     if m.top.isInFocusChain() then m.rows.setFocus(true)
+end sub
+
+' ---- destaque (estilo Apple TV): fundo, titulo, ano e sinopse do item em foco ----
+function heroMeta(year as dynamic, rating as dynamic, kind as string) as string
+    parts = []
+    if kind = "series" then parts.push("Serie") else parts.push("Filme")
+    if year <> invalid then parts.push(year)
+    if rating <> invalid then parts.push("IMDb " + rating)
+    s = ""
+    for each p in parts
+        if s <> "" then s = s + "   |   "
+        s = s + p
+    end for
+    return s
+end function
+
+sub onRowFocus()
+    idx = m.rows.rowItemFocused
+    if idx <> invalid and idx.count() = 2 then updateHero(idx[0], idx[1])
+end sub
+
+sub updateHero(rowIdx as integer, colIdx as integer)
+    if m.rows.content = invalid then return
+    row = m.rows.content.getChild(rowIdx)
+    if row = invalid then return
+    item = row.getChild(colIdx)
+    if item = invalid then return
+    m.heroId = item.id
+    m.heroTitle.text = item.title
+    m.heroMeta.text = item.shortDescriptionLine1
+    m.heroDesc.text = item.description
+    bg = item.HDBackgroundImageUrl
+    if bg <> invalid and bg <> ""
+        m.heroBg.uri = bg
+        return
+    end if
+    m.heroBg.uri = ""
+    ' sem fundo no item (ex: Continuar assistindo): busca no catalogo, com cache
+    if item.id <> invalid and item.id <> "" then loadHeroMeta(item.id)
+end sub
+
+sub loadHeroMeta(id as string)
+    if m.metaCache.DoesExist(id)
+        applyHeroMeta(id, m.metaCache[id])
+        return
+    end if
+    t = CreateObject("roSGNode", "HttpTask")
+    t.id = "hero:" + id
+    t.url = "https://v3-cinemeta.strem.io/meta/" + id + ".json"
+    t.observeField("result", "onHeroMeta")
+    m.heroTasks = [t]
+    t.control = "RUN"
+end sub
+
+sub onHeroMeta(event as object)
+    d = event.getData()
+    if d.meta = invalid then return
+    id = event.getRoSGNode().id.Replace("hero:", "")
+    info = { bg: "", desc: "", line: "" }
+    if d.meta.background <> invalid then info.bg = d.meta.background
+    info.desc = cleanText(d.meta.description)
+    info.line = heroMeta(d.meta.releaseInfo, d.meta.imdbRating, d.meta.type)
+    m.metaCache[id] = info
+    applyHeroMeta(id, info)
+end sub
+
+' So aplica se esse item ainda e o que esta em foco (o usuario pode ter andado).
+sub applyHeroMeta(id as string, info as object)
+    if m.heroId <> id then return
+    m.heroBg.uri = info.bg
+    if info.desc <> "" then m.heroDesc.text = info.desc
+    if info.line <> "" then m.heroMeta.text = info.line
 end sub
 
 sub onItemSelected()

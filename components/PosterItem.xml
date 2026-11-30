@@ -2,10 +2,13 @@
 <component name="PosterItem" extends="Group">
     <interface>
         <field id="itemContent" type="node" onChange="onContent" />
+        <field id="itemHasFocus" type="boolean" onChange="onFocus" />
     </interface>
     <script type="text/brightscript" uri="pkg:/components/PosterItem.brs" />
     <children>
-        <Poster id="poster" translation="[0,0]" width="120" height="180" loadWidth="240" loadHeight="360" loadDisplayMode="scaleToFit" loadingBitmapUri="pkg:/images/icon_sd.png" />
-        <Label id="name" translation="[0,184]" width="120" height="28" font="font:SmallestSystemFont" color="0xDDDDDDFF" />
+        <Poster id="poster" translation="[0,0]" width="120" height="180" loadWidth="240" loadHeight="360" loadDisplayMode="scaleToFill" loadingBitmapUri="pkg:/images/poster_placeholder.png" />
+        <!-- cantos arredondados: moldura 9-patch na cor do fundo por cima do poster -->
+        <Poster id="mask" translation="[0,0]" width="120" height="180" uri="pkg:/images/corner_mask.9.png" />
+        <Label id="name" translation="[0,186]" width="120" height="28" font="font:SmallestSystemFont" color="0xAAAAAAFF" />
     </children>
 </component>
