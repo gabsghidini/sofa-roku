@@ -50,6 +50,8 @@ sub onMeta(event as object)
     end if
     meta = data.meta
     m.name = meta.name
+    m.posterUrl = ""
+    if meta.poster <> invalid then m.posterUrl = meta.poster
     m.runtime = parseRuntime(meta.runtime)
     m.title.text = meta.name
     if meta.poster <> invalid then m.poster.uri = meta.poster
@@ -191,7 +193,9 @@ sub onSelect()
         return
     end if
     e = m.entries[i]
-    m.top.play = { id: m.kind + "/" + e.id, title: e.title, runtime: m.runtime }
+    ' lib: dados pra gravar o progresso na biblioteca (id do titulo, nome, poster e episodio)
+    lib = { id: m.imdb, type: m.kind, name: m.name, poster: m.posterUrl, videoId: e.id }
+    m.top.play = { id: m.kind + "/" + e.id, title: e.title, runtime: m.runtime, lib: lib }
 end sub
 
 ' Voltar nos episodios leva as temporadas; fora disso o MainScene cuida.

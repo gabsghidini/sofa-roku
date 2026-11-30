@@ -22,6 +22,10 @@ sub init()
     m.menu.observeField("itemSelected", "onMenuSelect")
     m.video.observeField("state", "onVideoState")
     m.poll.observeField("fire", "onPoll")
+    m.saveTimer = m.top.findNode("saveTimer")
+    m.saveTimer.observeField("fire", "onSaveTick")
+    m.saveTasks = []
+    m.lastSave = 0
     m.tasks = []
     m.statTasks = []
     m.phase = "prepare"
@@ -141,6 +145,7 @@ sub startPlayback()
     m.video.visible = true
     m.video.control = "play"
     m.poll.control = "start"
+    m.saveTimer.control = "start"
 end sub
 
 function guessFormat(name as string) as string
@@ -181,6 +186,7 @@ sub onVideoState()
         if m.video.errorMsg <> "" and not m.fellBack
             handleVideoError()
         else if m.video.position > 30
+            saveProgress("exit")
             m.top.closed = true
         end if
     end if
@@ -249,6 +255,7 @@ end function
 
 sub fail(msg as string)
     logError(msg)
+    m.saveTimer.control = "stop"
     m.phase = "error"
     m.poll.control = "stop"
     m.video.visible = false
@@ -379,6 +386,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
         else
             m.userPaused = true
             m.video.control = "pause"
+            saveProgress("pause")
             showPausedOverlay()
             onPoll()
         end if
@@ -578,7 +586,56 @@ sub onMenuSelect()
     end if
 end sub
 
+' ---- grava onde o usuario parou (biblioteca da conta Stremio) ----
+sub onSaveTick()
+    if m.phase = "playing" and m.video.state = "playing" then saveProgress("tick")
+end sub
+
+sub saveProgress(reason as string)
+    authKey = regRead("authKey")
+    lib = m.top.stream.lib
+    if authKey = "" or lib = invalid then return
+    position = m.video.position
+    duration = m.video.duration
+    if duration <= 0 and m.top.stream.runtime <> invalid then duration = m.top.stream.runtime * 60
+    ' menos de 20 s assistidos nao vira "continuar assistindo"
+    if position < 20 or duration <= 0 then return
+    ' tick e pausa nao disparam em rajada; a saida sempre grava
+    now = CreateObject("roDateTime").AsSeconds()
+    if reason <> "exit" and now - m.lastSave < 10 then return
+    m.lastSave = now
+
+    t = CreateObject("roSGNode", "LibraryTask")
+    t.input = {
+        authKey: authKey,
+        id: lib.id,
+        type: lib.type,
+        name: lib.name,
+        poster: lib.poster,
+        videoId: lib.videoId,
+        offsetMs: Int(position * 1000),
+        durationMs: Int(duration * 1000)
+    }
+    t.observeField("result", "onSaved")
+    m.saveTasks.push(t)
+    if m.saveTasks.count() > 6 then m.saveTasks.shift()
+    t.control = "RUN"
+    print "[library] gravando ("; reason; ") "; lib.name; " em "; Int(position); "s de "; Int(duration); "s"
+end sub
+
+sub onSaved(event as object)
+    r = event.getData()
+    if r.error <> invalid
+        logError(r.error)
+        print "[library] erro: "; r.error
+    else
+        print "[library] gravado: "; r.response
+    end if
+end sub
+
 sub onStop()
+    saveProgress("exit")
+    m.saveTimer.control = "stop"
     closeMenu()
     m.video.control = "stop"
     m.video.visible = false

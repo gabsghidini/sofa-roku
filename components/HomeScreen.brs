@@ -30,6 +30,11 @@ sub onFocusChange()
     if m.top.hasFocus() and m.rows.visible then m.rows.setFocus(true)
 end sub
 
+' Depois de assistir algo, recarrega pra "Continuar assistindo" mostrar o novo progresso.
+sub onRefresh()
+    if not m.searching then loadCatalogs("", "popular")
+end sub
+
 ' ---- catalogos (continuar assistindo, populares ou busca) ----
 sub loadCatalogs(query as string, mode as string)
     m.results = {}

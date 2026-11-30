@@ -6,6 +6,7 @@ sub init()
     m.player = m.top.findNode("player")
     m.settings = m.top.findNode("settings")
     m.setupShown = false
+    m.dirty = false
     m.login.observeField("done", "onLoginDone")
     m.home.observeField("selected", "onSelected")
     m.detail.observeField("play", "onPlay")
@@ -53,6 +54,10 @@ sub showHome()
         return
     end if
     m.view = "home"
+    if m.dirty
+        m.dirty = false
+        m.home.refresh = true
+    end if
     if regRead("authKey") <> ""
         m.home.userLabel = "Conectado: " + regRead("email")
     else
@@ -123,6 +128,7 @@ sub onPicked()
 end sub
 
 sub backToStreams()
+    m.dirty = true
     m.player.stop = true
     m.view = "streams"
     hideAll()

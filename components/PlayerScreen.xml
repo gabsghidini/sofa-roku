@@ -22,5 +22,6 @@
         <Rectangle id="barFill" translation="[340,470]" width="0" height="14" color="0x9B82FFFF" visible="false" />
         <Label id="hint" translation="[60,652]" width="1160" horizAlign="center" font="font:SmallestSystemFont" color="0x888888FF" />
         <Timer id="poll" duration="2" repeat="true" />
+        <Timer id="saveTimer" duration="30" repeat="true" />
     </children>
 </component>
