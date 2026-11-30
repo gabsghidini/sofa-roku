@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="MainScene" extends="Scene">
+    <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
+    <script type="text/brightscript" uri="pkg:/components/utils.brs" />
+    <children>
+        <Rectangle width="1280" height="720" color="0x0C0B1AFF" />
+        <LoginScreen id="login" visible="false" />
+        <HomeScreen id="home" visible="false" />
+        <DetailScreen id="detail" visible="false" />
+        <StreamsScreen id="streams" visible="false" />
+        <PlayerScreen id="player" visible="false" />
+        <SettingsScreen id="settings" visible="false" />
+    </children>
+</component>

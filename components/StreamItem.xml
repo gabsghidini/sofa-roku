@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="StreamItem" extends="Group">
+    <interface>
+        <field id="itemContent" type="node" onChange="onContent" />
+        <field id="itemHasFocus" type="boolean" onChange="onFocus" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/components/StreamItem.brs" />
+    <children>
+        <Label id="name" translation="[16,6]" width="1120" height="32" font="font:SmallSystemFont" />
+        <Label id="meta" translation="[16,38]" width="1120" height="28" font="font:SmallestSystemFont" color="0xAAAAAAFF" />
+    </children>
+</component>
